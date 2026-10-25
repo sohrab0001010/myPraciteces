@@ -1,0 +1,10 @@
+<?php
+$productName = "Riazi Haftom";
+$productPrice = 800000;
+$shipingCost = 125000;
+$totalPrice = 925000;
+$isAvialable = 123;
+
+
+echo $totalPrice;
+var_dump($isAvialable);
