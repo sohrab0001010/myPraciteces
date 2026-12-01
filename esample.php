@@ -1,9 +1,8 @@
-
 <?php
 
 header("Content-Type: application/json; charset=UTF-8");
 header("Access-Control-Allow-Origin: http://localhost:5173");
-header("Access-Control-Allow-Methods: OPTIONS, POST");
+header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
 
 // بررسی درخواست OPTIONS
@@ -24,20 +23,39 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit;
 }
 
-// دریافت اطلاعات از React
+// دریافت اطلاعات JSON
 $data = json_decode(file_get_contents("php://input"), true);
 
-// استخراج نام و شماره موبایل
-$name = trim(is_array($data) && is_string($data["name"] ?? null) ? $data["name"] : "");
-$phone = trim(is_array($data) && is_string($data["phone"] ?? null) ? $data["phone"] : "");
+// استخراج اطلاعات
+$name = trim(
+    is_array($data) && is_string($data["name"] ?? null)
+    ? $data["name"]
+    : ""
+);
+
+$phone = trim(
+    is_array($data) && is_string($data["phone"] ?? null)
+    ? $data["phone"]
+    : ""
+);
+
+$email = trim(
+    is_array($data) && is_string($data["email"] ?? null)
+    ? $data["email"]
+    : ""
+);
 
 // اعتبارسنجی اطلاعات
-if ($name === "" || !preg_match('/^09\d{9}$/', $phone)) {
+if (
+    $name === "" ||
+    !preg_match('/^09\d{9}$/', $phone) ||
+    !filter_var($email, FILTER_VALIDATE_EMAIL)
+) {
     http_response_code(400);
 
     echo json_encode([
         "success" => false,
-        "message" => "Invalid name or phone number"
+        "message" => "Invalid input"
     ]);
 
     exit;
@@ -56,49 +74,53 @@ try {
         ]
     );
 
-    // جستجوی کاربر با نام و شماره موبایل
+    // آماده‌سازی کوئری
     $stmt = $pdo->prepare(
-        "SELECT id, name, phone, email
-         FROM users
-         WHERE name = :name AND phone = :phone
-         LIMIT 1"
+        "INSERT INTO users (name, phone, email)
+         VALUES (:name, :phone, :email)"
     );
 
     // اجرای کوئری
     $stmt->execute([
         "name" => $name,
-        "phone" => $phone
+        "phone" => $phone,
+        "email" => $email
     ]);
 
-    // دریافت اطلاعات کاربر
-    $user = $stmt->fetch();
+    // پاسخ موفقیت‌آمیز
+    http_response_code(201);
 
-    // بررسی پیدا شدن کاربر
-    if (!$user) {
-        http_response_code(404);
-
-        echo json_encode([
-            "success" => false,
-            "message" => "User not found"
-        ]);
-
-        exit;
-    }
-
-    // ارسال اطلاعات کاربر به React
     echo json_encode([
         "success" => true,
-        "user" => $user
+        "message" => "User registered successfully",
+        "user" => [
+            "id" => $pdo->lastInsertId(),
+            "name" => $name,
+            "phone" => $phone,
+            "email" => $email
+        ]
     ], JSON_UNESCAPED_UNICODE);
 
 } catch (PDOException $error) {
 
     error_log($error->getMessage());
 
+    // شماره تلفن یا ایمیل تکراری
+    if ($error->getCode() === "23000") {
+        http_response_code(409);
+
+        echo json_encode([
+            "success" => false,
+            "message" => "Phone or email already exists"
+        ]);
+
+        exit;
+    }
+
     http_response_code(500);
 
     echo json_encode([
         "success" => false,
-        "message" => "Database connection error"
+        "message" => "Database error"
     ]);
 }
