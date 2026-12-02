@@ -6,7 +6,6 @@ $dbname = "test_db";
 $username = "root";
 $password = "";
 
-
 try {
 
     $pdo = new PDO(
@@ -15,7 +14,7 @@ try {
         $password,
         [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
         ]
     );
 
@@ -26,7 +25,6 @@ try {
 
     echo json_encode([
         "success" => false,
-        "message" => "connection to datase failed"
+        "message" => "database connection failed"
     ]);
-    exit;
 }
