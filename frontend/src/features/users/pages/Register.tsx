@@ -1,4 +1,4 @@
-import React, { useRef, useState, type FormEvent } from 'react'
+import  { useRef, useState, type FormEvent } from 'react'
 
 const Register = () => {
 

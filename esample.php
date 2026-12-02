@@ -1,3 +1,4 @@
+
 <?php
 
 header("Content-Type: application/json; charset=UTF-8");
@@ -5,13 +6,11 @@ header("Access-Control-Allow-Origin: http://localhost:5173");
 header("Access-Control-Allow-Methods: POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type");
 
-// بررسی درخواست OPTIONS
 if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
     http_response_code(204);
     exit;
 }
 
-// فقط درخواست POST مجاز است
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     http_response_code(405);
 
@@ -23,10 +22,12 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit;
 }
 
-// دریافت اطلاعات JSON
+require_once "../../config/database.php";
+
+// دریافت اطلاعات از React
 $data = json_decode(file_get_contents("php://input"), true);
 
-// استخراج اطلاعات
+// بررسی و استخراج اطلاعات
 $name = trim(
     is_array($data) && is_string($data["name"] ?? null)
     ? $data["name"]
@@ -45,7 +46,7 @@ $email = trim(
     : ""
 );
 
-// اعتبارسنجی اطلاعات
+// اعتبارسنجی
 if (
     $name === "" ||
     !preg_match('/^09\d{9}$/', $phone) ||
@@ -55,7 +56,7 @@ if (
 
     echo json_encode([
         "success" => false,
-        "message" => "Invalid input"
+        "message" => "اطلاعات وارد شده معتبر نیست"
     ]);
 
     exit;
@@ -63,64 +64,59 @@ if (
 
 try {
 
-    // اتصال به دیتابیس
-    $pdo = new PDO(
-        "mysql:host=127.0.0.1;dbname=test_db;charset=utf8mb4",
-        "root",
-        "",
-        [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-        ]
+    // بررسی شماره تلفن تکراری
+    $stmt = $pdo->prepare(
+        "SELECT id FROM users WHERE phone = :phone LIMIT 1"
     );
 
-    // آماده‌سازی کوئری
+    $stmt->execute([
+        "phone" => $phone
+    ]);
+
+    if ($stmt->fetch()) {
+        http_response_code(409);
+
+        echo json_encode([
+            "success" => false,
+            "message" => "این شماره تلفن قبلاً ثبت شده است"
+        ]);
+
+        exit;
+    }
+
+    // ثبت کاربر جدید
     $stmt = $pdo->prepare(
         "INSERT INTO users (name, phone, email)
          VALUES (:name, :phone, :email)"
     );
 
-    // اجرای کوئری
     $stmt->execute([
         "name" => $name,
         "phone" => $phone,
         "email" => $email
     ]);
 
-    // پاسخ موفقیت‌آمیز
     http_response_code(201);
 
     echo json_encode([
         "success" => true,
-        "message" => "User registered successfully",
+        "message" => "ثبت نام با موفقیت انجام شد",
         "user" => [
             "id" => $pdo->lastInsertId(),
             "name" => $name,
             "phone" => $phone,
             "email" => $email
         ]
-    ], JSON_UNESCAPED_UNICODE);
+    ]);
 
 } catch (PDOException $error) {
 
     error_log($error->getMessage());
 
-    // شماره تلفن یا ایمیل تکراری
-    if ($error->getCode() === "23000") {
-        http_response_code(409);
-
-        echo json_encode([
-            "success" => false,
-            "message" => "Phone or email already exists"
-        ]);
-
-        exit;
-    }
-
     http_response_code(500);
 
     echo json_encode([
         "success" => false,
-        "message" => "Database error"
+        "message" => "خطا در ثبت اطلاعات"
     ]);
 }
