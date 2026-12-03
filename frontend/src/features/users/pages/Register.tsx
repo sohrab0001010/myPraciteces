@@ -10,7 +10,7 @@ const Register = () => {
   const phoneRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
 
-  const handleRegister = (e:FormEvent<HTMLFormElement>) => {
+  const handleRegister = async (e:FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (
       name === "" ||
@@ -20,8 +20,28 @@ const Register = () => {
       alert("تمام فیلد ها را پر کنید")
 
     } else {
+      try {
+        const respons = await fetch(
+          "http://localhost:8000/api/auth/register.php",
+          {
+            method: "POST",
+            headers: {"Content-Type" : "application/json"},
+            body: JSON.stringify({
+              name: name,
+              phone: phone,
+              email: email
+            })
+          }
+        );
 
-      alert("success")
+        const data = await respons.json();
+
+        console.log("registered new user successfully : " , data)
+        alert("success");
+
+      } catch (error) {
+        console.log("error in saving data : ",error)
+      }
     }
   }
 

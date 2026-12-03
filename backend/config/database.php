@@ -1,4 +1,4 @@
-<?php
+<?php 
 
 
 $host = "127.0.0.1";
@@ -6,10 +6,12 @@ $dbname = "test_db";
 $username = "root";
 $password = "";
 
+
+
 try {
 
     $pdo = new PDO(
-        "mysql:host=127.0.0.1;dbname=test_db;charset=utf8mb4",
+        "mysql:hsot=127.0.0.1;dbname=test_db;charset=utf8mb4",
         $username,
         $password,
         [
@@ -25,6 +27,6 @@ try {
 
     echo json_encode([
         "success" => false,
-        "message" => "database connection failed"
+        "message" => "database connection error"
     ]);
 }
