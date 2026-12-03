@@ -1,124 +1,98 @@
-import  { useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router'
+import Information from '../components/User/Information'
 
-const App = () => {
+type UserData = {
+  id: number;
+  name: string;
+  phone: string;
+  email: string;
+}
 
-  const [name,setName] = useState("");
-  const [phone,setPhone] = useState("");
+const User = () => {
 
+  const location = useLocation();
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-  e.preventDefault();
+  const phone = location.state?.phone;
 
-  try {
-    const respons = await fetch(
-      "http://localhost:8000/api/getUser.php",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          phone: phone,
-          name: name
-        })
+  const [user, setUser] = useState<UserData | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+
+    const getProfile = async () => {
+      try {
+        const response = await fetch(
+          "http://localhost:8000/api/user/profile.php",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ phone })
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          alert(data.message);
+          return;
+        }
+
+        setUser(data.user);
+
+      } catch (error) {
+        console.log("Connection Error:", error);
+      } finally {
+        setLoading(false);
       }
-    );
+    };
 
-    const data = await respons.json();
-
-    if (!respons.ok) {
-      console.log("Server error:", data);
-      return;
+    if (phone) {
+      getProfile();
+    } else {
+      setLoading(false);
     }
 
-    console.log("Success:", data);
+  }, [phone]);
 
-  } catch (error) {
-    console.log("Connection error:", error);
+  if (loading) {
+    return <div>در حال دریافت اطلاعات...</div>;
   }
-};
+
+  if (!user) {
+    return <div>اطلاعات کاربر دریافت نشد.</div>;
+  }
 
   return (
     <div
-    className='
-    bg-sky-200
-    h-screen
-    flex
-    flex-col
-    justify-center
-    items-center
-    '
-    >
-      <form 
-      onSubmit={handleSubmit}
-      action=""
-      className='
-      bg-white/30
+      dir="rtl"
+      className="
+      min-h-screen
+      bg-linear-to-b from-sky-300 via-sky-100 to-white
       flex
       flex-col
-      justify-center
-      items-center
       gap-8
-      px-6
-      py-4
-      
-      '
-      >
+      p-20
+      "
+    >
+      <Information
+        title="نام کاربر"
+        valueTitle={user.name}
+      />
 
-        <input 
-        onChange={e => setName(e.target.value)}
-        dir='rtl'
-        value={name}
-        type="text"
-        className='
-        bg-white
-        text-2xl
-        px-4
-        py-2
-        rounded-sm
-        text-gray-400
-        border-none
-        outline-none
-        font-medium
-        ' 
-        />
+      <Information
+        title="شماره تلفن"
+        valueTitle={user.phone}
+      />
 
-        <input 
-        onChange={e => setPhone(e.target.value)}
-        dir='rtl'
-        value={phone}
-        type="text"
-        className='
-        bg-white
-        text-2xl
-        px-4
-        py-2
-        rounded-sm
-        text-gray-400
-        border-none
-        outline-none
-        font-medium
-        ' 
-        />
-
-        <input 
-        type="submit"
-        value="confirm"
-        className='
-        bg-black
-        text-2xl
-        px-4
-        py-2
-        rounded-sm
-        text-gray-100
-        cursor-pointer
-        w-full
-        '
-        />
-
-      </form>
+      <Information
+        title="ایمیل"
+        valueTitle={user.email}
+      />
     </div>
-  )
-}
+  );
+};
 
-export default App
+export default User;

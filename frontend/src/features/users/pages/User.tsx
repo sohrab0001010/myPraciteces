@@ -1,5 +1,7 @@
 import Information from '../components/User/Information'
 
+
+
 const User = () => {
   return (
     <div
@@ -28,5 +30,6 @@ const User = () => {
     </div>
   )
 }
+
 
 export default User

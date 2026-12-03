@@ -38,12 +38,17 @@ if (!preg_match('/^09\d{9}$/',$phone)) {
         "message" => "phone number is not valid"
     ]);
     exit;
-}
+    }
 
+    require_once "../../config/database.php";
+    
 try {
 
     $stmt = $pdo->prepare(
-        "SELECT phone FROM users WHERE phone = :phone LIMIT 1"
+        "SELECT name,phone,email 
+        FROM users 
+        WHERE phone = :phone 
+        LIMIT 1"
     );
 
     $stmt->execute([
