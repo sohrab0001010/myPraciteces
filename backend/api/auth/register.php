@@ -12,22 +12,28 @@ if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
     exit;
 }
 
+
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     http_response_code(405);
 
-    json_encode([
+    echo json_encode([
         "success" => false,
         "message" => "method not allowed"
     ]);
+
+    exit;
 }
 
-$data = json_decode(file_get_contents("php://input"),true);
+
+$data = json_decode(file_get_contents('php://input'),true);
+
 
 $name = trim(
     is_array($data) && is_string($data["name"] ?? null)
     ? $data["name"]
     : ""
 );
+
 
 $phone = trim(
     is_array($data) && is_string($data["phone"] ?? null)
@@ -41,18 +47,18 @@ $email = trim(
     : ""
 );
 
+
 if (
     $name === "" ||
-    !preg_match('/^09\d{9}$/',$phone) ||
-    !filter_var($email,FILTER_VALIDATE_EMAIL) 
+    !filter_var($email,FILTER_VALIDATE_EMAIL) ||
+    !preg_match('/^09\d{9}$/',$phone)
 ) {
-    http_response_code(400);
+    http_response_code(409);
 
     echo json_encode([
         "success" => false,
-        "message" => "inputs are not valid"
+        "message" => "data is not valid"
     ]);
-    exit;
 }
 
 require_once "../../config/database.php";
@@ -67,7 +73,7 @@ try {
         "phone" => $phone
     ]);
 
-    if($stmt->fetch()) {
+    if ($stmt->fetch()) {
         http_response_code(409);
 
         echo json_encode([
@@ -78,34 +84,10 @@ try {
     }
 
     $stmt = $pdo->prepare(
-        "INSERT INTO users (name,phone,email)
-         VALUES (:name,:phone,:email)"
+        "INSERT INTO users(name,phone,email)
+         VALUES(:name,:phone,:email)"
     );
 
-    $stmt->execute([
-        "name" => $name,
-        "phone" => $phone,
-        "email" => $email
-    ]);
+    $
 
-    echo json_encode([
-        "success" => true,
-        "message" => "registration completed successfully",
-        "user" => [
-            "id" => $pdo->lastInsertId(),
-            "name" => $name,
-            "phone" => $phone,
-            "email" => $email
-        ]
-    ]);
-
-} catch (PDOException $error) {
-    error_log($error->getMessage());
-
-    http_response_code(500);
-
-    echo json_encode([
-        "success" => false,
-        "message" => "error in saving data"
-    ]);
 }

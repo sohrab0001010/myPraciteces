@@ -1,5 +1,6 @@
 <?php 
 
+
 header("Content-Type: application/json; charset=UTF-8");
 header("Access-Control-Allow-Origin: http://localhost:5173");
 header("Access-Control-Allow-Methods: OPTIONS,POST");
@@ -12,14 +13,12 @@ if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
 }
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-    http_response_code(400);
-
+    http_response_code(405);
+    
     echo json_encode([
         "success" => false,
         "message" => "method not allowed"
     ]);
-
-    exit;
 }
 
 $data = json_decode(file_get_contents('php://input'),true);
@@ -27,28 +26,28 @@ $data = json_decode(file_get_contents('php://input'),true);
 $phone = trim(
     is_array($data) && is_string($data["phone"] ?? null)
     ? $data["phone"]
-    : ""
+    :""
 );
 
-if (!preg_match('/^09\d{9}$/',$phone)) {
-    http_response_code(400);
-    
-    echo json_encode([
-        "succes" => false,
-        "message" => "phone number is not valid"
-    ]);
-    exit;
-    }
 
-    require_once "../../config/database.php";
-    
+if (!preg_match('/^09\d{9}$/' , $phone)) {
+    http_response_code(404);
+
+    echo json_encode([
+        "success" => false,
+        "message" => "data is not valid"
+    ]);
+}
+
+require_once "../../config/database.php";
+
 try {
 
     $stmt = $pdo->prepare(
-        "SELECT name,phone,email 
-        FROM users 
-        WHERE phone = :phone 
-        LIMIT 1"
+        "SELECT id,name,phone,email
+         FROM users
+         WHERE phone = :phone
+         LIMIT 1"
     );
 
     $stmt->execute([
@@ -60,17 +59,18 @@ try {
     if (!$user) {
         http_response_code(404);
 
-        json_encode([
+        echo json_encode([
             "success" => false,
             "message" => "not found user"
         ]);
         exit;
-    }
+        }
+        
+        echo json_encode([
+            "success" => true,
+            "user" => $user
+        ],JSON_UNESCAPED_UNICODE);
 
-    echo json_encode([
-        "success" => true,
-        "user" => $user
-    ],JSON_UNESCAPED_UNICODE);
 
 } catch (PDOException $error) {
     error_log($error->getMessage());
