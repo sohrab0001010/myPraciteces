@@ -5,3 +5,5 @@ const users = [
     {name : "sarina", phone: "09906010265" , id : 6, email: "sarina@gmail.com",role:"USER"},
     {name : "mohammad", phone: "09902436396" , id : 7, email: "mohammad@gmail.com",role:"ADMIN"},
 ]
+
+export default users

@@ -1,6 +1,9 @@
 import React, { useRef, useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router';
 
 const Login = () => {
+
+  const navigate = useNavigate();
 
   const [phone,setPhone] = useState("");
   const [email,setEmail] = useState("");
@@ -8,7 +11,7 @@ const Login = () => {
   const refPhone = useRef<HTMLInputElement>(null);
   const refEmail = useRef<HTMLInputElement>(null);
 
-  const handleLogin = async (e:FormEvent<HTMLInputElement>) => {
+  const handleLogin = async (e:FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (phone === "" || email === "") {
@@ -17,6 +20,35 @@ const Login = () => {
     }
 
     alert("success")
+
+    try {
+      const response = await fetch (
+        "http://localhost:8000/api/auth/login.php",
+        {
+          method: "POST",
+          headers: {"Content-Type" : "application/json"},
+          body: JSON.stringify({phone,email})
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.message)
+        return
+      }
+
+      navigate("/user-page",{
+        state: {
+          name : data.user.name,
+          phone : data.user.phone,
+          email : data.user.email
+        }
+      })
+
+    } catch (error) {
+      console.log("informaition not received : ",error)
+    }
   }
 
   return (
@@ -61,7 +93,7 @@ const Login = () => {
         }}
         placeholder='شماره تلفن'
         dir='rtl'
-        type="text" 
+        type="tel" 
         className='
         bg-white
         outline-none
@@ -85,7 +117,7 @@ const Login = () => {
         }}
         placeholder='ایمیل'
         dir='rtl'
-        type="text" 
+        type="email" 
         className='
         bg-white
         outline-none
