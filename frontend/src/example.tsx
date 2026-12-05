@@ -1,98 +1,181 @@
-import { useEffect, useState } from 'react'
-import { useLocation } from 'react-router'
-import Information from '../components/User/Information'
+import  { useRef, useState, type FormEvent } from 'react'
 
-type UserData = {
-  id: number;
-  name: string;
-  phone: string;
-  email: string;
-}
+const Register = () => {
 
-const User = () => {
+  const [name,setName] = useState("");
+  const [phone,setPhone] = useState("");
+  const [email,setEmail] = useState("");
 
-  const location = useLocation();
+  const nameRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
 
-  const phone = location.state?.phone;
+  const handleRegister = async (e:FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (
+      name === "" ||
+      phone === "" ||
+      email === "" 
+    ) {
+      alert("تمام فیلد ها را پر کنید")
 
-  const [user, setUser] = useState<UserData | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-
-    const getProfile = async () => {
+    } else {
       try {
-        const response = await fetch(
-          "http://localhost:8000/api/user/profile.php",
+        const respons = await fetch(
+          "http://localhost:8000/api/auth/register.php",
           {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ phone })
+            headers: {"Content-Type" : "application/json"},
+            body: JSON.stringify({
+              name: name,
+              phone: phone,
+              email: email
+            })
           }
         );
 
-        const data = await response.json();
+        const data = await respons.json();
 
-        if (!response.ok) {
-          alert(data.message);
-          return;
-        }
-
-        setUser(data.user);
+        console.log("registered new user successfully : " , data)
+        alert("success");
 
       } catch (error) {
-        console.log("Connection Error:", error);
-      } finally {
-        setLoading(false);
+        console.log("error in saving data : ",error)
       }
-    };
-
-    if (phone) {
-      getProfile();
-    } else {
-      setLoading(false);
     }
-
-  }, [phone]);
-
-  if (loading) {
-    return <div>در حال دریافت اطلاعات...</div>;
-  }
-
-  if (!user) {
-    return <div>اطلاعات کاربر دریافت نشد.</div>;
   }
 
   return (
     <div
-      dir="rtl"
-      className="
-      min-h-screen
-      bg-linear-to-b from-sky-300 via-sky-100 to-white
+    className='
+    h-screen
+    bg-linear-to-b from-sky-300 via-sky-100 to-white
+    flex
+    flex-col
+    justify-center
+    items-center
+    '
+    >
+      <form 
+      onSubmit={handleRegister}
+      className='
       flex
       flex-col
+      items-center
+      justify-center
+      bg-white/30
+      border
+      border-white
+      py-8
+      px-6
       gap-8
-      p-20
-      "
-    >
-      <Information
-        title="نام کاربر"
-        valueTitle={user.name}
-      />
+      rounded-sm
+      '
+      action=""
+      >
+        <input 
+        ref={nameRef}
+        value={name}
+        onChange={e => setName(e.target.value)}
+        onKeyDown={e=>{
+          if(e.key === "Enter" || e.key === "ArrowDown") {
+            e.preventDefault();
+            phoneRef.current?.focus()
+          }
+        }}
+        placeholder='نام'
+        dir='rtl'
+        type="text" 
+        className='
+        bg-white
+        text-xl
+        text-gray-400
+        border
+        border-gray-100
+        outline-none
+        px-6
+        py-2
+        rounded-lg
+        '
+        />
 
-      <Information
-        title="شماره تلفن"
-        valueTitle={user.phone}
-      />
+        <input 
+        ref={phoneRef}
+        value={phone}
+        onChange={e => setPhone(e.target.value)}
+        onKeyDown={e => {
+          if (e.key === "Enter" || e.key === "ArrowDown") {
+            e.preventDefault();
+            emailRef.current?.focus();
 
-      <Information
-        title="ایمیل"
-        valueTitle={user.email}
-      />
+          } else if (e.key === "ArrowUp") {
+            nameRef.current?.focus();
+          }
+        }}
+        placeholder='شماره تلفن'
+        dir='rtl'
+        type="text" 
+        className='
+        bg-white
+        text-xl
+        text-gray-400
+        border
+        border-gray-100
+        outline-none
+        px-6
+        py-2
+        rounded-lg
+        '
+        />
+
+        <input 
+        ref={emailRef}
+        value={email}
+        onChange={e => setEmail(e.target.value)}
+        onKeyDown={e => {
+          if (e.key === "ArrowUp") {
+            e.preventDefault()
+            phoneRef.current?.focus();
+          }
+        }}
+        placeholder='ایمیل'
+        dir='rtl'
+        type="text" 
+        className='
+        bg-white
+        text-xl
+        text-gray-400
+        border
+        border-gray-100
+        outline-none
+        px-6
+        py-2
+        rounded-lg
+        '
+        />
+
+        <input 
+        value={"REGISTER"}
+        dir='rtl'
+        type="submit" 
+        className='
+        bg-black
+        text-xl
+        text-gray-100
+        border
+        border-gray-100
+        outline-none
+        px-6
+        py-2
+        rounded-lg
+        w-full
+        cursor-pointer
+        '
+        />
+
+      </form>
     </div>
-  );
-};
+  )
+}
 
-export default User;
+export default Register

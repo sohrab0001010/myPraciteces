@@ -88,6 +88,30 @@ try {
          VALUES(:name,:phone,:email)"
     );
 
-    $
+    $stmt->execute([
+        "name" => $name,
+        "phone" => $phone,
+        "email" => $email
+    ]);
 
+    echo json_encode([
+        "success" => true,
+        "message" => "Registeration completed successfully",
+        "user" => [
+            "id" => $pdo->lastInsertId(),
+            "name" => $name,
+            "phone" => $phone,
+            "email" => $email
+        ]
+    ]);
+
+} catch (PDOException $error) {
+    error_log($error->getMessage());
+
+    http_response_code(500);
+
+    echo json_encode([
+        "success" => false,
+        "message" => "error in saving data"
+    ]);
 }

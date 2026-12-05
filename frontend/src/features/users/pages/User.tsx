@@ -48,7 +48,7 @@ const User = () => {
         setLoading(false);
       } 
     } 
-    phone ? getProfile : setLoading(false)
+    phone ? getProfile() : setLoading(false)
 
   } , [phone]);
 
@@ -74,15 +74,15 @@ const User = () => {
     >
       <Information
       title="نام کاربر"
-      valueTitle='sohrab'
+      valueTitle={user.name}
       />
       <Information
       title="شماره تلفن"
-      valueTitle='09162019117'
+      valueTitle={user.phone}
       />
       <Information
       title="ایمیل"
-      valueTitle='sohrabg1024@gmail.com'
+      valueTitle={user.email}
       />
     </div>
   )

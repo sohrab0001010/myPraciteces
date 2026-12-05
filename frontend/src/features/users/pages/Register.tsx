@@ -1,6 +1,9 @@
 import  { useRef, useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router';
 
 const Register = () => {
+
+  const navigate = useNavigate();
 
   const [name,setName] = useState("");
   const [phone,setPhone] = useState("");
@@ -21,7 +24,7 @@ const Register = () => {
 
     } else {
       try {
-        const respons = await fetch(
+        const response = await fetch(
           "http://localhost:8000/api/auth/register.php",
           {
             method: "POST",
@@ -34,14 +37,22 @@ const Register = () => {
           }
         );
 
-        const data = await respons.json();
+        const data = await response.json();
 
-        console.log("registered new user successfully : " , data)
-        alert("success");
+        console.log(data)
+
+        navigate("/user-page",{
+          state: {
+            name,
+            phone,
+            email
+          }
+        })
 
       } catch (error) {
-        console.log("error in saving data : ",error)
+        console.log("error in saving data : ",error);
       }
+
     }
   }
 
