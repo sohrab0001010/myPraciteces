@@ -6,12 +6,13 @@ type UserData = {
   id: number,
   name: string,
   phone: string,
-  email: string
+  email: string,
+  role: string
 }
 
 const Admin = () => {
 
-  const [user,setUser] = useState<UserData[]>([])
+  const [users,setUsers] = useState<UserData[]>([])
   const [loading,setLoading] = useState(true);
 
 
@@ -19,9 +20,30 @@ const Admin = () => {
 
     const getUser = async () => {
 
-      
+      try {
 
+        const response = await fetch(
+          "http://localhost:8000/api/admin/user.php",
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          alert(data.message)
+          return
+        }
+
+        setUsers(data.users);
+
+      } catch (error) {
+        console.log("error receiving users : ",users)
+
+      } finally {
+        setLoading(false)
+      }
     }
+
+    getUser();
 
   },[])
 
@@ -43,13 +65,14 @@ const Admin = () => {
     '
     >
       {
-        users.map((item,index) => (
+        users.map((item) => (
 
           <Users
-          key={index}
+          key={item.id}
           name={item.name}
           phone={item.phone}
           email={item.email}
+          role={item.role}
           />
         ))
       }

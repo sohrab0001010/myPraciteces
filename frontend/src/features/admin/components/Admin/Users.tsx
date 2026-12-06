@@ -6,8 +6,9 @@ type usersProps = {
     name: string;
     phone: string;
     email: string;
+    role: string
 }
-const Users = ({name,phone,email}: usersProps) => {
+const Users = ({name,phone,email,role}: usersProps) => {
   return (
     <div
       dir="rtl"
@@ -34,6 +35,7 @@ const Users = ({name,phone,email}: usersProps) => {
               <th className="p-4 font-bold">نام</th>
               <th className="p-4 font-bold">شماره تلفن</th>
               <th className="p-4 font-bold">ایمیل</th>
+              <th className="p-4 font-bold">نقش</th>
             </tr>
           </thead>
 
@@ -45,6 +47,11 @@ const Users = ({name,phone,email}: usersProps) => {
               </td>
               <td className="p-4 font-medium" dir="ltr">
                 {email}
+              </td>
+              <td className="p-4 font-medium" dir="ltr">
+                {
+                  role === "ADMIN"?"ادمین" : "کاربر"
+                }
               </td>
             </tr>
           </tbody>

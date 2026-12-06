@@ -26,7 +26,7 @@ const Home = () => {
 
       <Button
       title="ورود ادمین"
-      link="/login-admin"
+      link="/admin/login"
       />
 
     </div>

@@ -7,6 +7,7 @@ import Register from './features/users/pages/Register'
 import User from './features/users/pages/User'
 import AdminLayout from './features/admin/components/layout/AdminLayout'
 import Admin from './features/admin/pages/Admin'
+import LoginAdmin from './features/admin/pages/LoginAdmin'
 
 
 const router = createBrowserRouter([
@@ -40,6 +41,10 @@ const router = createBrowserRouter([
             {
                 index: true,
                 element: <Admin/>
+            },
+            {
+                path:"login",
+                element: <LoginAdmin/>
             }
         ],
     }

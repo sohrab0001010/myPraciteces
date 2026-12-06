@@ -1,181 +1,75 @@
-import  { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
+import Users from '../components/Admin/Users'
 
-const Register = () => {
+type UserData = {
+  id: number;
+  name: string;
+  phone: string;
+  email: string;
+}
 
-  const [name,setName] = useState("");
-  const [phone,setPhone] = useState("");
-  const [email,setEmail] = useState("");
+const Admin = () => {
 
-  const nameRef = useRef<HTMLInputElement>(null);
-  const phoneRef = useRef<HTMLInputElement>(null);
-  const emailRef = useRef<HTMLInputElement>(null);
+  const [users, setUsers] = useState<UserData[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const handleRegister = async (e:FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (
-      name === "" ||
-      phone === "" ||
-      email === "" 
-    ) {
-      alert("تمام فیلد ها را پر کنید")
+  useEffect(() => {
 
-    } else {
+    const getUsers = async () => {
       try {
-        const respons = await fetch(
-          "http://localhost:8000/api/auth/register.php",
-          {
-            method: "POST",
-            headers: {"Content-Type" : "application/json"},
-            body: JSON.stringify({
-              name: name,
-              phone: phone,
-              email: email
-            })
-          }
+
+        const response = await fetch(
+          "http://localhost:8000/api/admin/users.php"
         );
 
-        const data = await respons.json();
+        const data = await response.json();
 
-        console.log("registered new user successfully : " , data)
-        alert("success");
+        if (!response.ok) {
+          throw new Error(data.message);
+        }
+
+        setUsers(data.users);
 
       } catch (error) {
-        console.log("error in saving data : ",error)
+        console.log("Error receiving users:", error);
+      } finally {
+        setLoading(false);
       }
-    }
+    };
+
+    getUsers();
+
+  }, []);
+
+  if (loading) {
+    return <div>در حال دریافت اطلاعات کاربران...</div>;
   }
 
   return (
     <div
-    className='
-    h-screen
-    bg-linear-to-b from-sky-300 via-sky-100 to-white
-    flex
-    flex-col
-    justify-center
-    items-center
-    '
-    >
-      <form 
-      onSubmit={handleRegister}
+      dir='rtl'
       className='
-      flex
-      flex-col
-      items-center
-      justify-center
-      bg-white/30
-      border
-      border-white
-      py-8
-      px-6
-      gap-8
-      rounded-sm
+        bg-linear-to-b from-sky-300 via-sky-100 to-white
+        min-h-screen
+        py-10
+        px-20
+        flex
+        flex-col
+        gap-12
       '
-      action=""
-      >
-        <input 
-        ref={nameRef}
-        value={name}
-        onChange={e => setName(e.target.value)}
-        onKeyDown={e=>{
-          if(e.key === "Enter" || e.key === "ArrowDown") {
-            e.preventDefault();
-            phoneRef.current?.focus()
-          }
-        }}
-        placeholder='نام'
-        dir='rtl'
-        type="text" 
-        className='
-        bg-white
-        text-xl
-        text-gray-400
-        border
-        border-gray-100
-        outline-none
-        px-6
-        py-2
-        rounded-lg
-        '
-        />
-
-        <input 
-        ref={phoneRef}
-        value={phone}
-        onChange={e => setPhone(e.target.value)}
-        onKeyDown={e => {
-          if (e.key === "Enter" || e.key === "ArrowDown") {
-            e.preventDefault();
-            emailRef.current?.focus();
-
-          } else if (e.key === "ArrowUp") {
-            nameRef.current?.focus();
-          }
-        }}
-        placeholder='شماره تلفن'
-        dir='rtl'
-        type="text" 
-        className='
-        bg-white
-        text-xl
-        text-gray-400
-        border
-        border-gray-100
-        outline-none
-        px-6
-        py-2
-        rounded-lg
-        '
-        />
-
-        <input 
-        ref={emailRef}
-        value={email}
-        onChange={e => setEmail(e.target.value)}
-        onKeyDown={e => {
-          if (e.key === "ArrowUp") {
-            e.preventDefault()
-            phoneRef.current?.focus();
-          }
-        }}
-        placeholder='ایمیل'
-        dir='rtl'
-        type="text" 
-        className='
-        bg-white
-        text-xl
-        text-gray-400
-        border
-        border-gray-100
-        outline-none
-        px-6
-        py-2
-        rounded-lg
-        '
-        />
-
-        <input 
-        value={"REGISTER"}
-        dir='rtl'
-        type="submit" 
-        className='
-        bg-black
-        text-xl
-        text-gray-100
-        border
-        border-gray-100
-        outline-none
-        px-6
-        py-2
-        rounded-lg
-        w-full
-        cursor-pointer
-        '
-        />
-
-      </form>
+    >
+      {
+        users.map((item) => (
+          <Users
+            key={item.id}
+            name={item.name}
+            phone={item.phone}
+            email={item.email}
+          />
+        ))
+      }
     </div>
   )
 }
 
-export default Register
+export default Admin
