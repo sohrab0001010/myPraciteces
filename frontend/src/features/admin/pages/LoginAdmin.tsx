@@ -1,6 +1,9 @@
 import React, { useRef, useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router';
 
 const LoginAdmin = () => {
+
+  const navigate = useNavigate();
 
     const [phone,setPhone] = useState("");
     const [email,setEmail] = useState("");
@@ -8,8 +11,37 @@ const LoginAdmin = () => {
     const refEmail = useRef<HTMLInputElement>(null);
     const refPhone = useRef<HTMLInputElement>(null);
 
-    const handleLogin = (e:FormEvent<HTMLFormElement>) => {
+    const handleLogin = async (e:FormEvent<HTMLFormElement>) => {
         e.preventDefault();
+
+
+        try {
+
+          const response = await fetch(
+  
+            "http://localhost:8000/api/auth/admin-login.php",
+            {
+              method: "POST",
+              headers: {"Content-Type" : "application/json"},
+              body: JSON.stringify({phone,email})
+            }
+          );
+  
+          const data = await response.json();
+  
+          if (!response.ok) {
+            alert(data.message)
+            return
+          } 
+  
+          if (data.user.role === "ADMIN") {
+            navigate('/admin')
+          }
+
+        } catch (error) {
+          console.log("login error : ",error)
+        }
+
     }
 
   return (
@@ -72,6 +104,7 @@ const LoginAdmin = () => {
         onChange={e => setEmail(e.target.value)}
         onKeyDown={e => {
           if (e.key === "ArrowUp") {
+            e.preventDefault();
             refPhone.current?.focus();
           }
         }}

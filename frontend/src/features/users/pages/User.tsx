@@ -1,6 +1,7 @@
 import { useLocation } from 'react-router'
 import Information from '../components/User/Information'
 import { useEffect, useState } from 'react';
+import Modal from '../components/Modal/Modal';
 
 type UserData = {
   id: number,
@@ -16,6 +17,7 @@ const User = () => {
 
   const [user,setUser] = useState<UserData | null>(null);
   const [loading,setLoading] = useState(true);
+  const [showModal,setShowModal] = useState(false);
 
   useEffect(() => {
     
@@ -60,7 +62,10 @@ const User = () => {
     return <div>کاربر یافت نشد</div>
   }
 
+  
   return (
+
+    <>
     <div
     dir='rtl'
     className='
@@ -75,16 +80,26 @@ const User = () => {
       <Information
       title="نام کاربر"
       valueTitle={user.name}
+      setShowModal={setShowModal}
       />
       <Information
       title="شماره تلفن"
       valueTitle={user.phone}
+      setShowModal={setShowModal}
       />
       <Information
       title="ایمیل"
       valueTitle={user.email}
+      setShowModal={setShowModal}
       />
     </div>
+
+    {
+      showModal && 
+      <Modal/>
+    }
+    </>
+
   )
 }
 
