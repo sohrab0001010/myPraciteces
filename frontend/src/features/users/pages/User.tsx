@@ -17,7 +17,8 @@ const User = () => {
 
   const [user,setUser] = useState<UserData | null>(null);
   const [loading,setLoading] = useState(true);
-  const [showModal,setShowModal] = useState(false);
+  const [showModal,setShowModal] = useState("");
+  const [keyField,setKeyField] = useState("")
 
   useEffect(() => {
     
@@ -81,22 +82,32 @@ const User = () => {
       title="نام کاربر"
       valueTitle={user.name}
       setShowModal={setShowModal}
+      field='name'
+      setKeyField={setKeyField}
       />
       <Information
       title="شماره تلفن"
       valueTitle={user.phone}
       setShowModal={setShowModal}
+      field='phone'
+      setKeyField={setKeyField}
       />
       <Information
       title="ایمیل"
       valueTitle={user.email}
       setShowModal={setShowModal}
+      field='email'
+      setKeyField={setKeyField}
       />
     </div>
 
     {
       showModal && 
-      <Modal/>
+      <Modal
+      setShowModal={setShowModal}
+      keyField={keyField}
+      phone={user.phone}
+      />
     }
     </>
 

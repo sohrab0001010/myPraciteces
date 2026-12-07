@@ -1,13 +1,14 @@
-import React from 'react'
 
 type InformationProps = {
     title: string;
     valueTitle: string;
-    setShowModal: (value: boolean) => void
+    setShowModal: (value: string) => void;
+    field: string;
+    setKeyField: (value: string) => void;
 }
 
 
-const Information = ({title,valueTitle,setShowModal}:InformationProps) => {
+const Information = ({setKeyField,field,title,valueTitle,setShowModal}:InformationProps) => {
 
 
   return (
@@ -37,7 +38,10 @@ const Information = ({title,valueTitle,setShowModal}:InformationProps) => {
       </div>
 
     <button
-    onClick={() => setShowModal(true)}
+    onClick={() => {
+      setShowModal(title);
+      setKeyField(field)
+    }}
     className='
     bg-linear-to-br from-slate-300 via-sky-200 to-blue-400
     px-4
