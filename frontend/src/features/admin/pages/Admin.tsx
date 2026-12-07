@@ -73,6 +73,7 @@ const Admin = () => {
           phone={item.phone}
           email={item.email}
           role={item.role}
+          onGet={getUser}
           />
         ))
       }

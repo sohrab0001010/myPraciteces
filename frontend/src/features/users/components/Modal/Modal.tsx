@@ -2,12 +2,13 @@ import { useState } from "react"
 
 
 type ModalProps = {
-  setShowModal: (value: string) => void
-  keyField: string,
-  phone: string
+  setShowModal: (value: string) => void;
+  keyField: string;
+  phone: string;
+  onUpdate: (field: string, value: string) => void;
 }
 
-const Modal = ({phone,keyField,setShowModal}:ModalProps) => {
+const Modal = ({onUpdate,phone,keyField,setShowModal}:ModalProps) => {
 
   const [newValue,setNewValue] = useState("");
   
@@ -27,6 +28,16 @@ const Modal = ({phone,keyField,setShowModal}:ModalProps) => {
           })
         }
       );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.message);
+        return
+      }
+
+      onUpdate(keyField, newValue);
+      setShowModal("");
 
     } catch (error) {
       console.log("update error : ",error)

@@ -6,9 +6,39 @@ type usersProps = {
     name: string;
     phone: string;
     email: string;
-    role: string
+    role: string;
+    onGet: () => void
 }
 const Users = ({name,phone,email,role}: usersProps) => {
+
+
+  const deleteUser = async () => {
+    if (role === "ADMIN") {
+      alert("admin cannot be removed")
+      return
+    }
+
+    try {
+
+      const response = await fetch(
+        "http://localhost:8000/api/admin/delete-user.php",
+        {
+          method: "DELETE",
+          headers: {"Content-Type" : "application/json"},
+          body: JSON.stringify({phone:phone})
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.message)
+        return
+      }
+
+    }
+  }
+
   return (
     <div
       dir="rtl"
@@ -69,6 +99,7 @@ const Users = ({name,phone,email,role}: usersProps) => {
       ">
 
         <button
+          onClick={deleteUser}
           className="
             flex items-center justify-center gap-2
             bg-rose-600 hover:bg-rose-700

@@ -18,7 +18,18 @@ const User = () => {
   const [user,setUser] = useState<UserData | null>(null);
   const [loading,setLoading] = useState(true);
   const [showModal,setShowModal] = useState("");
-  const [keyField,setKeyField] = useState("")
+  const [keyField,setKeyField] = useState("");
+
+  const updateUser = (field: string, value: string) => {
+    setUser(prev => {
+      if (!prev) return prev;
+
+      return {
+        ...prev,
+        [field]: value
+      };
+    });
+  };
 
   useEffect(() => {
     
@@ -107,6 +118,7 @@ const User = () => {
       setShowModal={setShowModal}
       keyField={keyField}
       phone={user.phone}
+      onUpdate={updateUser}
       />
     }
     </>

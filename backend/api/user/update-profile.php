@@ -23,3 +23,55 @@ if ($_SERVER["REQUEST_METHOD"] !== "PATCH") {
 
 $data = json_decode(file_get_contents('php://input'),true);
 
+$phone = $data["phone"] ?? "";
+$field = $data["field"] ?? "";
+$value = trim($data["value"] ?? null);
+
+$allowFields = ["name" , "phone" , "email"];
+
+
+if (
+    !is_array($phone) || 
+    !is_array($value) || 
+    !is_array($field) || 
+    !in_array($field,$allowFields,true) ||
+    $value === ""
+) {
+    http_response_code(400);
+    echo json_encode([
+        "success" => false,
+        "message" => "data is not valid"
+    ]);
+
+    exit;
+}
+
+
+require_once "../../config/database.php";
+
+try {
+
+    $stmt = $pdo->prepare(
+        "UPDATE users SET $field = :value WHERE phone = :phone"
+    );
+
+    $stmt->execute([
+        "value" => $value,
+        "phone" => $phone
+    ]);
+
+    echo json_encode([
+        "success" => true,
+        "message" => "Information updated successfully"
+    ]);
+
+} catch (PDOException $error) {
+    error_log($error->getMessage());
+
+    http_response_code(500);
+
+    json_encode([
+        "success" => false,
+        "message" => "Updated failed"
+    ]);
+}
